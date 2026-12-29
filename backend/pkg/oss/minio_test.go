@@ -3,6 +3,7 @@ package oss
 import (
 	"bytes"
 	"fmt"
+	"os"
 	"testing"
 	"time"
 
@@ -16,12 +17,16 @@ import (
 )
 
 func createTestClient() *MinIOClient {
+	endpoint := os.Getenv("CMS_TEST_S3_ENDPOINT")
+	if endpoint == "" {
+		endpoint = "127.0.0.1:9000"
+	}
 	return NewMinIoClient(&conf.Bootstrap{
 		Oss: &conf.OSS{
 			Minio: &conf.OSS_MinIO{
-				Endpoint:     "127.0.0.1:9000",
-				UploadHost:   "127.0.0.1:9000",
-				DownloadHost: "127.0.0.1:9000",
+				Endpoint:     endpoint,
+				UploadHost:   endpoint,
+				DownloadHost: endpoint,
 				AccessKey:    "root",
 				SecretKey:    "*Abcd123456",
 			},

@@ -210,7 +210,7 @@ go-wind-cms/
 
 ### 环境要求
 
-- Go 1.25+
+- Go 1.26.4+（以 `backend/go.mod` 为准）
 - Docker & Docker Compose
 - Node.js 18+ & pnpm
 - buf (Protobuf 工具链)
@@ -229,11 +229,25 @@ cd backend
 
 ### 2. 启动后端服务
 
-```bash
-# 推荐方式：使用 gow CLI
-gow run admin
+**Windows + GoLand**　使用 Docker Compose 2.24.4 或更高版本。在 GoLand 打开仓库根目录，在 `backend` 中执行上面的 PowerShell 脚本。脚本会使用独立的 `rarcms` 项目启动依赖，并生成本机调试配置。选择 **CMS - All** 按 `Shift+F9` 同时调试 Core、Admin 和 App。首次启动需等待 Core 建表并注册到 etcd。可以访问 [管理端验证码](http://127.0.0.1:6600/admin/v1/captcha) 和 [App 文章列表](http://127.0.0.1:6700/app/v1/posts) 验证。
 
-# 或在 IDE 中直接调试运行
+也可单独调试 **CMS - Core**、**CMS - Admin** 和 **CMS - App**。依赖端口见 [GoLand Compose 覆盖文件](backend/docker-compose.goland.yaml)。修改服务 YAML 后重新运行脚本并重启调试。脚本会更新 `backend/build/goland` 下的配置副本和 `.idea/runConfigurations/CMS_*.xml`，这些文件包含本机密钥，请勿分享。保留 `backend/build/goland/encryption.key` 以读取原有加密数据。结束调试后可在 `backend` 目录执行 `docker compose -p rarcms -f docker-compose.libs.yaml -f docker-compose.goland.yaml stop` 停止依赖。
+
+在 Windows 调试环境中运行后端测试时，先指定 SeaweedFS 的本机端口。未指定时对象存储测试仍使用默认端口 9000。
+
+```powershell
+# 在 backend 目录下执行
+$env:CMS_TEST_S3_ENDPOINT = '127.0.0.1:39000'
+go test ./...
+```
+
+**使用默认部署配置时**，可以用 gow 启动服务。
+
+```bash
+# 在不同终端中执行
+gow run core
+gow run admin
+gow run app
 ```
 
 ### 3. 启动前端

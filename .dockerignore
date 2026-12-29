@@ -1,4 +1,6 @@
 .git/
+.idea/
+backend/build/goland/
 bazel-bin/
 bazel-out/
 bazel-testlogs/
