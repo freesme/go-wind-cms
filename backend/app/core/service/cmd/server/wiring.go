@@ -284,6 +284,10 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	apiService := service.NewApiService(ctx, apiRepo)
 	permissionService := service.NewPermissionService(ctx, permissionRepo, permissionGroupRepo, menuRepo, apiRepo, roleRepo)
 	permissionGroupService := service.NewPermissionGroupService(ctx, permissionGroupRepo, permissionRepo)
+	if err = roleRepo.EnsureAppAccess(appViewer.NewSystemViewerContext(ctx.Context())); err != nil {
+		rollback()
+		return nil, nil, err
+	}
 
 	// 审计日志
 	permissionAuditLogService := service.NewPermissionAuditLogService(ctx, permissionAuditLogRepo)

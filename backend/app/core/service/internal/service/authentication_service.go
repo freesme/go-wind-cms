@@ -4,6 +4,7 @@ import (
 	"context"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/go-kratos/kratos/v2/log"
 	"github.com/redis/go-redis/v9"
@@ -160,13 +161,23 @@ func containsPermission(perms []string, target string) bool {
 
 // authorizeAndEnrichUserTokenPayloadUserTenantRelationOneToOne 一对一用户-租户关系的授权与丰富
 func (s *AuthenticationService) authorizeAndEnrichUserTokenPayloadUserTenantRelationOneToOne(ctx context.Context, userID, tenantID int64, clientType authenticationV1.ClientType, tokenPayload *authenticationV1.UserTokenPayload) error {
-	// 登录所需权限按客户端类型区分:
-	//   - admin(默认): 要求 sys:access_backend,保护管理后台
-	//   - app:        要求 sys:access_app,C 端用户无需后台权限
-	requiredPermissionCode := constants.SystemAccessBackendPermissionCode
+	// 密码、OIDC 和刷新令牌共用此处的 App 身份边界。后台授权仍走原 RBAC。
 	if clientType == authenticationV1.ClientType_app {
-		requiredPermissionCode = constants.SystemAccessAppPermissionCode
+		if tenantID != 0 {
+			return authenticationV1.ErrorForbidden("insufficient authority")
+		}
+		roles, err := s.roleRepo.AppLoginRoles(ctx, userID)
+		if err != nil {
+			s.log.Errorf("check app roles for user [%d]: %v", userID, err)
+		}
+		if err != nil || len(roles) == 0 {
+			return authenticationV1.ErrorForbidden("insufficient authority")
+		}
+		tokenPayload.Roles = roles
+		tokenPayload.IsPlatformAdmin = trans.Ptr(false)
+		return nil
 	}
+	requiredPermissionCode := constants.SystemAccessBackendPermissionCode
 	hasRequiredAccess := false
 
 	if tenantID > 0 {
@@ -264,7 +275,8 @@ func (s *AuthenticationService) doGrantTypePassword(ctx context.Context, req *au
 	// ===== 租户解析：tenant_code 留空视为平台（tenant 0），非空则按编号定位租户 =====
 	// 解析后的 tenantID 限定后续凭证查询范围，消除同名 identifier 跨租户歧义。
 	var tenantID int64 = 0
-	if code := req.GetTenantCode(); strings.TrimSpace(code) != "" {
+	isApp := req.GetClientType() == authenticationV1.ClientType_app
+	if code := req.GetTenantCode(); !isApp && strings.TrimSpace(code) != "" {
 		tenant, _ := s.tenantRepo.Get(ctx, &identityV1.GetTenantRequest{
 			QueryBy: &identityV1.GetTenantRequest_Code{Code: code},
 		})
@@ -294,11 +306,8 @@ func (s *AuthenticationService) doGrantTypePassword(ctx context.Context, req *au
 	var matchedUserID int64
 	var err error
 	matchedUserID, err = s.userCredentialRepo.FindUserCredential(ctx, tenantID, identityType, identifier, req.GetPassword(), true)
-	if err != nil && tenantID == 0 {
-		// 未携带 tenant_code 时（C 端登录表单没有租户输入），先按平台（tenant 0）
-		// 精确查找；UserNotFound 再跨租户回退一次——仅当标识符全局唯一命中时放行，
-		// 并以凭证归属租户为准，消除"租户用户在 C 端永远无法登录"的问题。
-		// 同名歧义仍要求调用方显式传 tenant_code。身份鉴别已通过后才更新 tenantID。
+	if !isApp && err != nil && tenantID == 0 {
+		// 仅保留后台已有的跨租户唯一匹配。App 永远只查平台凭证。
 		var globalUserID, globalTenantID int64
 		if authenticationV1.IsUserNotFound(err) {
 			globalUserID, globalTenantID, err = s.userCredentialRepo.FindUserCredentialAcrossTenants(ctx, identityType, identifier, req.GetPassword(), true)
@@ -474,7 +483,7 @@ func (s *AuthenticationService) Logout(ctx context.Context, req *authenticationV
 }
 
 // RegisterUser 注册用户
-func (s *AuthenticationService) RegisterUser(ctx context.Context, req *authenticationV1.RegisterUserRequest) (resp *authenticationV1.RegisterUserResponse, err error) {
+func (s *AuthenticationService) RegisterUser(ctx context.Context, req *authenticationV1.RegisterUserRequest) (*authenticationV1.RegisterUserResponse, error) {
 	if req == nil {
 		return nil, authenticationV1.ErrorBadRequest("invalid request")
 	}
@@ -482,74 +491,69 @@ func (s *AuthenticationService) RegisterUser(ctx context.Context, req *authentic
 		return nil, authenticationV1.ErrorBadRequest("username and password are required")
 	}
 
-	var tenantId *int64
-	if constants.IsTenantModeEnabled {
-		var tenant *identityV1.Tenant
-		tenant, err = s.tenantRepo.Get(ctx, &identityV1.GetTenantRequest{
-			QueryBy: &identityV1.GetTenantRequest_Code{Code: req.GetTenantCode()},
-		})
-		if err != nil {
-			s.log.Errorf("get tenant by code [%s] failed: %v", req.GetTenantCode(), err)
-			return nil, authenticationV1.ErrorServiceUnavailable("failed to get tenant information")
-		}
-
-		if tenant == nil || tenant.GetStatus() != identityV1.Tenant_ON {
-			return nil, authenticationV1.ErrorBadRequest("invalid tenant")
-		}
-		tenantId = tenant.Id
+	// 此处拿到的是解密后的密码，bcrypt 最多接受 72 字节。
+	if !utf8.ValidString(req.Password) || utf8.RuneCountInString(req.Password) < 6 ||
+		len(req.Password) > 72 || strings.TrimSpace(req.Password) == "" {
+		return nil, authenticationV1.ErrorBadRequest("invalid password length")
 	}
 
-	// 用户和凭证创建必须在同一事务中，避免凭证创建失败时产生孤立用户行
+	id, err := s.createAppAccount(ctx, &identityV1.User{Username: &req.Username, Email: req.Email},
+		&authenticationV1.UserCredential{
+			IdentityType:   authenticationV1.UserCredential_USERNAME.Enum(),
+			Identifier:     &req.Username,
+			CredentialType: authenticationV1.UserCredential_PASSWORD_HASH.Enum(),
+			Credential:     &req.Password,
+		})
+	if err != nil {
+		return nil, err
+	}
+	return &authenticationV1.RegisterUserResponse{UserId: id}, nil
+}
+
+// createAppAccount 在同一事务中创建平台用户、普通角色关联和登录凭证。
+func (s *AuthenticationService) createAppAccount(ctx context.Context, account *identityV1.User, credential *authenticationV1.UserCredential) (int64, error) {
 	tx, err := s.userRepo.BeginTx(ctx)
 	if err != nil {
-		return nil, err
+		return 0, err
 	}
-	defer func() { s.userRepo.FinishTx(tx, err) }()
-
-	// 查找租户的普通用户角色，分配给新注册用户（否则用户无角色将无法登录）。
-	// 注意不能授租户管理员角色:注册用户只应有 C 端访问能力。
-	var roleID *int64
-	if tenantId != nil {
-		tenantRole, roleErr := s.roleRepo.GetTenantRoleByCode(ctx, *tenantId, constants.TenantUserRoleCode)
-		if roleErr != nil {
-			s.log.Errorf("get tenant user role for registration failed: %v", roleErr)
-		} else if tenantRole != nil && tenantRole.Id != nil {
-			roleID = tenantRole.Id
+	defer func() {
+		if tx != nil {
+			if rollbackErr := tx.Rollback(); rollbackErr != nil {
+				s.log.Errorf("rollback app registration: %v", rollbackErr)
+			}
 		}
+	}()
+
+	roleID, err := data.AppRegistrationRoleID(ctx, tx)
+	if err != nil {
+		s.log.Errorf("resolve app registration role: %v", err)
+		return 0, authenticationV1.ErrorServiceUnavailable("registration unavailable")
 	}
 
-	user, err := s.userRepo.CreateWithTx(ctx, tx, &identityV1.User{
-		TenantId: tenantId,
-		Username: trans.Ptr(req.Username),
-		Email:    req.Email,
-		Status:   trans.Ptr(identityV1.User_NORMAL),
-		RoleId:   roleID,
-	})
+	account.TenantId = trans.Ptr(int64(0))
+	account.Status = identityV1.User_NORMAL.Enum()
+	account.RoleId = &roleID
+	user, err := s.userRepo.CreateWithTx(ctx, tx, account)
 	if err != nil {
 		s.log.Errorf("create user error: %v", err)
-		return nil, err
+		return 0, err
 	}
 
-	if err = s.userCredentialRepo.CreateWithTx(ctx, tx, &authenticationV1.UserCredential{
-		UserId:   user.Id,
-		TenantId: user.TenantId,
-
-		IdentityType: authenticationV1.UserCredential_USERNAME.Enum(),
-		Identifier:   trans.Ptr(req.GetUsername()),
-
-		CredentialType: authenticationV1.UserCredential_PASSWORD_HASH.Enum(),
-		Credential:     trans.Ptr(req.GetPassword()),
-
-		IsPrimary: trans.Ptr(true),
-		Status:    authenticationV1.UserCredential_ENABLED.Enum(),
-	}); err != nil {
+	credential.UserId = user.Id
+	credential.TenantId = account.TenantId
+	credential.IsPrimary = trans.Ptr(true)
+	credential.Status = authenticationV1.UserCredential_ENABLED.Enum()
+	if err = s.userCredentialRepo.CreateWithTx(ctx, tx, credential); err != nil {
 		s.log.Errorf("create user credentials error: %v", err)
-		return nil, err
+		return 0, err
 	}
 
-	return &authenticationV1.RegisterUserResponse{
-		UserId: user.GetId(),
-	}, nil
+	if err = tx.Commit(); err != nil {
+		s.log.Errorf("commit app registration: %v", err)
+		return 0, authenticationV1.ErrorInternalServerError("registration failed")
+	}
+	tx = nil
+	return user.GetId(), nil
 }
 
 // RefreshToken 刷新令牌

@@ -76,6 +76,14 @@ var DefaultPermissionGroups = []*permissionV1.PermissionGroup{
 	},
 }
 
+// DefaultAppPermission 单独保留给已初始化的库做增量补齐。
+var DefaultAppPermission = &permissionV1.Permission{
+	GroupId: trans.Ptr(int64(2)),
+	Name:    trans.Ptr("访问 App"),
+	Code:    trans.Ptr(SystemAccessAppPermissionCode),
+	Status:  permissionV1.Permission_ON.Enum(),
+}
+
 // DefaultPermissions 系统初始化默认权限数据
 var DefaultPermissions = []*permissionV1.Permission{
 	{
@@ -167,6 +175,8 @@ var DefaultPermissions = []*permissionV1.Permission{
 		Code:        trans.Ptr(SystemAuditLogsPermissionCode),
 		Status:      trans.Ptr(permissionV1.Permission_ON),
 	},
+	// 追加在末尾，保留已有内置角色依赖的权限顺序。
+	DefaultAppPermission,
 }
 
 // DefaultRoles 系统初始化默认角色数据

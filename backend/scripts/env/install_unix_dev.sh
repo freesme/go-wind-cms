@@ -83,8 +83,7 @@ install_go_plugins() {
         "github.com/google/gnostic/cmd/protoc-gen-openapi@latest" \
         "github.com/envoyproxy/protoc-gen-validate@latest" \
         "github.com/tx7do/go-wind-toolkit/protoc-gen-go-redact@latest" \
-        "github.com/tx7do/go-wind-toolkit/protoc-gen-typescript-http@latest" \
-        "github.com/tx7do/go-wind-toolkit/protoc-gen-dart-http@latest"
+        "github.com/tx7do/go-wind-toolkit/protoc-gen-typescript-http@latest"
 }
 
 install_go_cli_tools() {

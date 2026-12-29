@@ -178,7 +178,7 @@ func (s *AuthenticationService) doGrantTypeOidcAuthorizationCode(ctx context.Con
 		if strings.EqualFold(strings.TrimSpace(os.Getenv("OIDC_AUTO_PROVISION")), "false") {
 			return nil, authenticationV1.ErrorForbidden("oidc user not provisioned")
 		}
-		userID, err = s.oidcProvisionUser(ctx, cfg.Issuer, userinfo)
+		userID, err = s.oidcProvisionUser(ctx, cfg.Issuer, userinfo, req.GetClientType())
 		if err != nil {
 			s.log.Errorf("oidc: provision user failed: %v", err)
 			return nil, err
@@ -331,7 +331,7 @@ func (s *AuthenticationService) oidcFetchUserinfo(ctx context.Context, userinfoU
 
 // oidcProvisionUser 首次 OIDC 登录自动建号：用户 + ENTERPRISE_SSO 凭证。
 // 用户名取 preferred_username（冲突追加 sub 后缀保证唯一）；平台租户（tenant 0）。
-func (s *AuthenticationService) oidcProvisionUser(ctx context.Context, issuer string, userinfo *oidcUserInfo) (int64, error) {
+func (s *AuthenticationService) oidcProvisionUser(ctx context.Context, issuer string, userinfo *oidcUserInfo, clientType authenticationV1.ClientType) (int64, error) {
 	username := firstNonEmptyStr(userinfo.PreferredUsername, userinfo.Email, userinfo.Sub)
 	// 用户名冲突：追加 OIDC sub 后缀保证唯一
 	if exist, err := s.userRepo.Get(ctx, &identityV1.GetUserRequest{
@@ -340,32 +340,34 @@ func (s *AuthenticationService) oidcProvisionUser(ctx context.Context, issuer st
 		username = fmt.Sprintf("%s_%s", username, userinfo.Sub)
 	}
 
-	created, err := s.userRepo.Create(ctx, &identityV1.CreateUserRequest{
-		Data: &identityV1.User{
-			TenantId: trans.Ptr(int64(0)),
-			Username: trans.Ptr(username),
-			Nickname: trans.Ptr(firstNonEmptyStr(userinfo.Name, username)),
-			Email:    trans.Ptr(userinfo.Email),
-			Status:   identityV1.User_NORMAL.Enum(),
-		},
-	})
+	account := &identityV1.User{
+		TenantId: trans.Ptr(int64(0)),
+		Username: trans.Ptr(username),
+		Nickname: trans.Ptr(firstNonEmptyStr(userinfo.Name, username)),
+		Email:    trans.Ptr(userinfo.Email),
+		Status:   identityV1.User_NORMAL.Enum(),
+	}
+	credential := &authenticationV1.UserCredential{
+		IdentityType:   authenticationV1.UserCredential_ENTERPRISE_SSO.Enum(),
+		Identifier:     trans.Ptr(issuer + "|" + userinfo.Sub),
+		CredentialType: authenticationV1.UserCredential_OPENID_CONNECT_ID_TOKEN.Enum(),
+		Credential:     trans.Ptr("oidc"),
+	}
+	// 移动端首次登录不能继承后台 OIDC_DEFAULT_ROLE_CODE。
+	if clientType == authenticationV1.ClientType_app {
+		return s.createAppAccount(ctx, account, credential)
+	}
+	created, err := s.userRepo.Create(ctx, &identityV1.CreateUserRequest{Data: account})
 	if err != nil {
 		return 0, err
 	}
 	userID := created.GetId()
 
-	if err = s.userCredentialRepo.Create(ctx, &authenticationV1.CreateUserCredentialRequest{
-		Data: &authenticationV1.UserCredential{
-			TenantId:       trans.Ptr(int64(0)),
-			UserId:         trans.Ptr(userID),
-			IdentityType:   authenticationV1.UserCredential_ENTERPRISE_SSO.Enum(),
-			Identifier:     trans.Ptr(issuer + "|" + userinfo.Sub),
-			CredentialType: authenticationV1.UserCredential_OPENID_CONNECT_ID_TOKEN.Enum(),
-			Credential:     trans.Ptr("oidc"),
-			IsPrimary:      trans.Ptr(true),
-			Status:         authenticationV1.UserCredential_ENABLED.Enum(),
-		},
-	}); err != nil {
+	credential.TenantId = trans.Ptr(int64(0))
+	credential.UserId = &userID
+	credential.IsPrimary = trans.Ptr(true)
+	credential.Status = authenticationV1.UserCredential_ENABLED.Enum()
+	if err = s.userCredentialRepo.Create(ctx, &authenticationV1.CreateUserCredentialRequest{Data: credential}); err != nil {
 		return 0, err
 	}
 

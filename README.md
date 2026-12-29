@@ -6,9 +6,7 @@
 
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Go Version](https://img.shields.io/badge/Go-1.25+-00ADD8?logo=go&logoColor=white)](https://go.dev/)
-[![Vue](https://img.shields.io/badge/Vue-3.x-4FC08D?logo=vue.js&logoColor=white)](https://vuejs.org/)
 [![React](https://img.shields.io/badge/React-19.x-61DAFB?logo=react&logoColor=white)](https://react.dev/)
-[![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)](https://flutter.dev/)
 [![Kratos](https://img.shields.io/badge/Kratos-2.9-00ADD8?logo=go&logoColor=white)](https://go-kratos.dev/)
 [![Last Commit](https://img.shields.io/github/last-commit/tx7do/go-wind-cms?style=flat-square)](https://github.com/tx7do/go-wind-cms/commits/main)
 [![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-brightgreen?style=flat-square)](https://makeapullrequest.com)
@@ -24,7 +22,7 @@ GoWind Content Hub（中文名「风行」，无头内容中枢）是一款开�
 **核心亮点：**
 
 - **API 优先** — 完整的 RESTful / gRPC 双协议接口，OpenAPI 文档自动生成
-- **多端适配** — 前台支持 Vue、React、Taro（小程序）、Flutter 四套前端
+- **移动端** — RaRMobile 独立维护，账号注册和登录无需租户配置。详见 [App 账号接入](docs/mobile-auth.md)。
 - **多租户架构** — 租户数据隔离，自动初始化角色与管理员
 - **精细化权限** — 菜单权限、接口权限、数据权限三级管控，支持按钮级控制
 - **原生多语言** — 内容、菜单、提示信息统一翻译管理，支撑出海业务
@@ -37,10 +35,6 @@ GoWind Content Hub（中文名「风行」，无头内容中枢）是一款开�
 | 管理后台           | [https://admin.cms.gowind.cloud](https://admin.cms.gowind.cloud)                     |
 | 后台 API Swagger | [https://api.admin.cms.gowind.cloud/docs/](https://api.admin.cms.gowind.cloud/docs/) |
 | 前台 API Swagger | [https://api.cms.gowind.cloud/docs/](https://api.cms.gowind.cloud/docs/)             |
-| Vue 前台         | [https://vue.cms.gowind.cloud](https://vue.cms.gowind.cloud)                         |
-| React 前台       | [https://react.cms.gowind.cloud](https://react.cms.gowind.cloud)                     |
-| Taro 前台        | [https://taro.cms.gowind.cloud](https://taro.cms.gowind.cloud)                       |
-| Flutter 前台     | [https://flutter.cms.gowind.cloud](https://flutter.cms.gowind.cloud)                 |
 
 > 所有演示站点通用账号：`admin` / `admin`
 
@@ -71,31 +65,6 @@ GoWind Content Hub（中文名「风行」，无头内容中枢）是一款开�
 | [TypeScript](https://www.typescriptlang.org/) | 类型安全       |
 | [Ant Design](https://ant.design/)             | 企业级 UI 组件库 |
 | [ProComponents](https://procomponents.ant.design/) | 企业级中后台组件 |
-
-### 前台展示前端
-
-**先分清两类"前端"**：本项目有两类面向使用者的界面。**管理后台**给您团队的运营人员使用——在电脑浏览器里打开，负责写文章、管评论、配站点；**前台**给您的读者 / 客户使用——他们浏览您发布的内容。后端只有一套，内容一经发布，下列四套前台读到的都是同一份数据，**按读者所在的渠道选择一套（或几套）即可，不必全部部署**。
-
-| 版本 | 技术栈 | 运行位置 | 典型场景 |
-|:---|:---|:---|:---|
-| Vue | [Nuxt.js](https://nuxt.com/) + [shadcn-vue](https://www.shadcn-vue.com/) | 电脑 / 手机浏览器（网页） | 企业官网、内容门户、博客、资讯站，对搜索引擎收录（SEO）友好 |
-| React | [Next.js](https://nextjs.org/) + [shadcn/ui](https://ui.shadcn.com/) | 电脑 / 手机浏览器（网页） | 与 Vue 版功能对等，按团队技术偏好二选一 |
-| Taro | [Taro](https://docs.taro.zone/en/docs/) + React + [shadcn/ui](https://ui.shadcn.com/) | **微信小程序**，也可编译为 H5 手机网页 | 微信内运营：扫码 / 搜索即用，无需下载安装 App |
-| Flutter | [Flutter](https://flutter.dev/) + [BLoC](https://bloclibrary.dev/) | **iOS / Android 手机 App**（从应用商店安装） | 需要独立 App 的场景：可推送通知、可离线使用，一套代码同时生成 iOS 和 Android |
-
-#### 名词解释（写给不了解前端的读者）
-
-- **网页（Web）**：在浏览器里输入网址即可访问，电脑、手机都行，不需要安装任何软件。React 版与 Vue 版属于这一类，且都支持 **SSR**（服务端渲染：页面先在服务器上拼好再发给浏览器，搜索引擎抓取更容易，有利于 **SEO**——让您的文章更容易被百度 / Google 收录和搜到）。
-- **H5**：在手机上通过微信或移动浏览器打开的移动版网页，本质仍是网页，免安装、点开即看。
-- **微信小程序**：寄宿在微信内部运行的"轻量应用"，用户扫码或在微信里搜索即可打开，不用下载、不占手机桌面，是国内微信生态（公众号引流、社群分享、线下扫码）最常用的载体。
-- **原生 App**：从 App Store / 各大安卓应用商店下载、安装到手机桌面的应用程序，运行体验最流畅，可以使用推送通知、相机、离线存储等手机系统能力。Flutter 的价值在于**一套代码同时生成 iOS 和 Android 两个版本**，免去双端重复开发。
-
-#### 如何选择前台？
-
-- 读者通过浏览器访问您的网址（官网 / 门户 / 博客）→ 选 **React** 或 **Vue**，两者功能对等，团队熟悉哪个技术栈就选哪个。
-- 目标用户主要在微信里（公众号、社群、线下扫码引流）→ 选 **Taro**（微信小程序）。
-- 需要在应用商店上架自己的 App，或依赖推送通知等手机能力 → 选 **Flutter**。
-- 支持组合部署：例如官网用 React、微信小程序用 Taro，两套前台消费同一份内容与配置，无需重复录入。
 
 ## 核心功能
 
@@ -197,12 +166,7 @@ go-wind-cms/
 │   ├── pkg/                        # 公共包 (鉴权/加密/事件总线/JWT/中间件/OSS...)
 │   └── scripts/                    # 部署脚本 (Docker/PM2/环境安装)
 ├── frontend/
-│   ├── admin/                      # 管理后台前端 (React 19 + Ant Design 6 + ProComponents)
-│   └── app/                        # 前台应用
-│       ├── react/                  # React 前台 (Next.js)
-│       ├── vue/                    # Vue 前台 (Nuxt.js)
-│       ├── taro/                   # Taro 前台 (微信小程序/H5)
-│       └── flutter_app/            # Flutter 前台 (跨平台原生)
+│   └── admin/                      # 管理后台前端 (React 19 + Ant Design 6 + ProComponents)
 └── docs/                           # 文档 & 截图
 ```
 
@@ -255,11 +219,6 @@ gow run app
 ```bash
 # 管理后台
 cd frontend/admin
-pnpm install
-pnpm dev
-
-# React 前台
-cd frontend/app/react
 pnpm install
 pnpm dev
 ```
@@ -320,57 +279,6 @@ make test
     <tr>
         <td><img src="./docs/images/admin_analysis.png" alt="后台数据分析"/></td>
         <td><img src="./docs/images/admin_media_asset_list.png" alt="后台媒体资源列表"/></td>
-    </tr>
-</table>
-
-## 前台截图
-
-<table>
-    <tr>
-        <td><img src="./docs/images/react_app_login.png" alt="React 前台登录界面"/></td>
-        <td><img src="./docs/images/react_app_register.png" alt="React 前台注册界面"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/react_app_homepage.png" alt="React 前台主页"/></td>
-        <td><img src="./docs/images/react_app_about.png" alt="React 前台关于页面"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/react_app_post_list.png" alt="React 前台帖子列表"/></td>
-        <td><img src="./docs/images/react_app_post_detail.png" alt="React 前台帖子详情"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/react_app_category_list.png" alt="React 前台分类列表"/></td>
-        <td><img src="./docs/images/react_app_category_detail.png" alt="React 前台分类详情"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/react_app_tag_list.png" alt="React 前台标签列表"/></td>
-        <td><img src="./docs/images/react_app_tag_detail.png" alt="React 前台标签详情"/></td>
-    </tr>
-</table>
-
-## 小程序截图（Taro · H5 预览）
-
-<table>
-    <tr>
-        <td><img src="./docs/images/taro_app_homepage.png" alt="小程序首页"/></td>
-        <td><img src="./docs/images/taro_app_post_list.png" alt="小程序文章列表"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/taro_app_post_detail.png" alt="小程序文章详情"/></td>
-        <td><img src="./docs/images/taro_app_login.png" alt="小程序登录页"/></td>
-    </tr>
-</table>
-
-## Flutter 截图（Web 预览）
-
-<table>
-    <tr>
-        <td><img src="./docs/images/flutter_app_homepage.png" alt="Flutter 首页"/></td>
-        <td><img src="./docs/images/flutter_app_explore.png" alt="Flutter 发现页"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/flutter_app_post_detail.png" alt="Flutter 文章详情"/></td>
-        <td><img src="./docs/images/flutter_app_profile.png" alt="Flutter 个人中心"/></td>
     </tr>
 </table>
 

@@ -6,9 +6,7 @@
 
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Go Version](https://img.shields.io/badge/Go-1.25+-00ADD8?logo=go&logoColor=white)](https://go.dev/)
-[![Vue](https://img.shields.io/badge/Vue-3.x-4FC08D?logo=vue.js&logoColor=white)](https://vuejs.org/)
 [![React](https://img.shields.io/badge/React-19.x-61DAFB?logo=react&logoColor=white)](https://react.dev/)
-[![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)](https://flutter.dev/)
 [![Kratos](https://img.shields.io/badge/Kratos-2.9-00ADD8?logo=go&logoColor=white)](https://go-kratos.dev/)
 [![Last Commit](https://img.shields.io/github/last-commit/tx7do/go-wind-cms?style=flat-square)](https://github.com/tx7do/go-wind-cms/commits/main)
 [![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-brightgreen?style=flat-square)](https://makeapullrequest.com)
@@ -24,7 +22,7 @@ GoWind Content Hub is an out-of-the-box, enterprise-grade Golang full-stack head
 **Key Highlights:**
 
 - **API First** — Complete RESTful / gRPC dual-protocol interfaces with auto-generated OpenAPI docs
-- **Multi-platform** — Frontend support for Vue, React, Taro (Mini Program), and Flutter
+- **Mobile** — RaRMobile is maintained separately. Registration and login use the [App API](docs/mobile-auth.md) without a tenant.
 - **Multi-tenant** — Tenant data isolation with auto-initialized roles and admins
 - **Fine-grained Permissions** — Three-level access control: menu, API, and data permissions with button-level granularity
 - **Native i18n** — Unified translation management for content, menus, and UI text
@@ -37,10 +35,6 @@ GoWind Content Hub is an out-of-the-box, enterprise-grade Golang full-stack head
 | Admin Panel | [https://admin.cms.gowind.cloud](https://admin.cms.gowind.cloud) |
 | Admin API Swagger | [https://api.admin.cms.gowind.cloud/docs/](https://api.admin.cms.gowind.cloud/docs/) |
 | App API Swagger | [https://api.cms.gowind.cloud/docs/](https://api.cms.gowind.cloud/docs/) |
-| Vue Frontend | [https://cms.gowind.cloud](https://cms.gowind.cloud) |
-| React Frontend | [https://react.cms.gowind.cloud](https://react.cms.gowind.cloud) |
-| Taro Frontend | [https://taro.cms.gowind.cloud](https://taro.cms.gowind.cloud) |
-| Flutter Frontend | [https://flutter.cms.gowind.cloud](https://flutter.cms.gowind.cloud) |
 
 > Default credentials for all demo sites: `admin` / `admin`
 
@@ -71,31 +65,6 @@ GoWind Content Hub is an out-of-the-box, enterprise-grade Golang full-stack head
 | [TypeScript](https://www.typescriptlang.org/) | Type-safe development |
 | [Ant Design](https://ant.design/) | Enterprise UI component library |
 | [ProComponents](https://procomponents.ant.design/) | Enterprise middle/back-office components |
-
-### App Frontend
-
-**Two kinds of "frontends" first**: this project ships two kinds of user-facing interfaces. The **admin console** serves your operations team — opened in a desktop browser to write posts, moderate comments and configure sites. The **app frontends** below serve your readers and customers — they consume the content you publish. There is exactly one backend; once content is published, all four frontends read the same data. **Pick the one (or ones) that matches where your audience is — no need to deploy them all.**
-
-| Version | Tech Stack | Where It Runs | Typical Use |
-|:---|:---|:---|:---|
-| Vue | [Nuxt.js](https://nuxt.com/) + [shadcn-vue](https://www.shadcn-vue.com/) | Desktop / mobile **browser (web page)** | Corporate sites, content portals, blogs, news sites; SEO-friendly |
-| React | [Next.js](https://nextjs.org/) + [shadcn/ui](https://ui.shadcn.com/) | Desktop / mobile **browser (web page)** | Feature-equal to the Vue version — pick whichever stack your team prefers |
-| Taro | [Taro](https://docs.taro.zone/en/docs/) + React + [shadcn/ui](https://ui.shadcn.com/) | **WeChat Mini Program**; also compiles to mobile H5 web | WeChat-ecosystem operations: scan or search to open, no installation |
-| Flutter | [Flutter](https://flutter.dev/) + [BLoC](https://bloclibrary.dev/) | **iOS / Android native app** (installed from app stores) | A dedicated app: push notifications, offline use; one codebase builds both platforms |
-
-#### Glossary (for readers new to frontends)
-
-- **Web page**: opened in a browser by typing a URL — works on desktop and mobile, nothing to install. The React and Vue versions fall into this category, and both support **SSR** (server-side rendering: pages are assembled on the server before being sent to the browser, so search engines index them more easily — good for **SEO**).
-- **H5**: the mobile web page opened inside WeChat or a mobile browser. Still a web page at heart — no installation, opens on tap.
-- **WeChat Mini Program**: a lightweight app that runs *inside* WeChat. Users open it by scanning a QR code or searching within WeChat — nothing to download and nothing on the home screen. It is the most common reach channel in the WeChat ecosystem (official-account funnels, group sharing, offline QR codes).
-- **Native app**: a program downloaded from the App Store / Android app stores and installed on the phone's home screen. Smoothest experience, with access to device capabilities such as push notifications, camera and offline storage. Flutter's value: **one codebase produces both the iOS and the Android app**.
-
-#### Which one should I choose?
-
-- Readers reach you via a browser (official site / portal / blog) → pick **React** or **Vue**; they are feature-equal, so choose by your team's stack.
-- Your audience lives in WeChat (official account, group sharing, offline QR codes) → pick **Taro** (WeChat Mini Program).
-- You need your own app in the app stores, or push notifications / device capabilities → pick **Flutter**.
-- Combos are supported: e.g. React for the website + Taro for the Mini Program — both consume the same content and configuration, with no duplicate entry.
 
 ## Core Features
 
@@ -196,12 +165,7 @@ go-wind-cms/
 │   ├── pkg/                        # Shared packages (auth/crypto/eventbus/JWT/middleware/OSS...)
 │   └── scripts/                    # Deploy scripts (Docker/PM2/env setup)
 ├── frontend/
-│   ├── admin/                      # Admin frontend (React 19 + Ant Design 6 + ProComponents)
-│   └── app/                        # App frontends
-│       ├── react/                  # React app (Next.js)
-│       ├── vue/                    # Vue app (Nuxt.js)
-│       ├── taro/                   # Taro app (WeChat Mini Program / H5)
-│       └── flutter_app/            # Flutter app (cross-platform native)
+│   └── admin/                      # Admin frontend (React 19 + Ant Design 6 + ProComponents)
 └── docs/                           # Documentation & screenshots
 ```
 
@@ -240,11 +204,6 @@ gow run admin
 ```bash
 # Admin panel
 cd frontend/admin
-pnpm install
-pnpm dev
-
-# React app
-cd frontend/app/react
 pnpm install
 pnpm dev
 ```
@@ -305,57 +264,6 @@ make test
     <tr>
         <td><img src="./docs/images/admin_analysis.png" alt="Backend data analysis"/></td>
         <td><img src="./docs/images/admin_media_asset_list.png" alt="Backend media assets"/></td>
-    </tr>
-</table>
-
-## Frontend Screenshots
-
-<table>
-    <tr>
-        <td><img src="./docs/images/react_app_login.png" alt="React frontend login"/></td>
-        <td><img src="./docs/images/react_app_register.png" alt="React frontend registration"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/react_app_homepage.png" alt="React frontend homepage"/></td>
-        <td><img src="./docs/images/react_app_about.png" alt="React frontend about"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/react_app_post_list.png" alt="React frontend post list"/></td>
-        <td><img src="./docs/images/react_app_post_detail.png" alt="React frontend post detail"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/react_app_category_list.png" alt="React frontend category list"/></td>
-        <td><img src="./docs/images/react_app_category_detail.png" alt="React frontend category detail"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/react_app_tag_list.png" alt="React frontend tag list"/></td>
-        <td><img src="./docs/images/react_app_tag_detail.png" alt="React frontend tag detail"/></td>
-    </tr>
-</table>
-
-## Mini-program Screenshots (Taro · H5 Preview)
-
-<table>
-    <tr>
-        <td><img src="./docs/images/taro_app_homepage.png" alt="Taro homepage"/></td>
-        <td><img src="./docs/images/taro_app_post_list.png" alt="Taro post list"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/taro_app_post_detail.png" alt="Taro post detail"/></td>
-        <td><img src="./docs/images/taro_app_login.png" alt="Taro login"/></td>
-    </tr>
-</table>
-
-## Flutter Screenshots (Web Preview)
-
-<table>
-    <tr>
-        <td><img src="./docs/images/flutter_app_homepage.png" alt="Flutter homepage"/></td>
-        <td><img src="./docs/images/flutter_app_explore.png" alt="Flutter explore"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/flutter_app_post_detail.png" alt="Flutter post detail"/></td>
-        <td><img src="./docs/images/flutter_app_profile.png" alt="Flutter profile"/></td>
     </tr>
 </table>
 

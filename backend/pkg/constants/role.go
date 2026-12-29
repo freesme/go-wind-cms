@@ -13,9 +13,11 @@ const (
 
 	// PlatformAdminRoleCode 平台管理员角色代码
 	PlatformAdminRoleCode = PlatformRoleCodePrefix + "admin"
+	// AppUserRoleCode 是 RaRMobile 自助注册使用的保留角色。
+	AppUserRoleCode = PlatformRoleCodePrefix + "app_user"
 	// TenantAdminRoleCode 租户管理员角色代码
 	TenantAdminRoleCode = TenantRoleCodePrefix + "manager"
-	// TenantUserRoleCode 租户普通用户角色代码(C 端注册默认角色)
+	// TenantUserRoleCode 租户普通用户角色代码
 	TenantUserRoleCode = TenantRoleCodePrefix + "user"
 	// TenantAdminTemplateRoleCode 租户管理员模板角色代码
 	TenantAdminTemplateRoleCode = TemplateRoleCodePrefix + TenantAdminRoleCode

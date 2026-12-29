@@ -38,7 +38,6 @@ plugin:
 	go install github.com/envoyproxy/protoc-gen-validate@latest
 	go install github.com/tx7do/go-wind-toolkit/protoc-gen-go-redact@latest
 	go install github.com/tx7do/go-wind-toolkit/protoc-gen-typescript-http@latest
-	go install github.com/tx7do/go-wind-toolkit/protoc-gen-dart-http@latest
 
 # install cli tools
 cli:
@@ -107,10 +106,7 @@ openapi:
 ts:
 	@cd api && \
 	buf generate --template buf.admin.openapi.gen.yaml && \
-	buf generate --template buf.admin.typescript.gen.yaml && \
-	buf generate --template buf.react.app.typescript.gen.yaml && \
-	buf generate --template buf.taro.app.typescript.gen.yaml && \
-	buf generate --template buf.vue.app.typescript.gen.yaml
+	buf generate --template buf.admin.typescript.gen.yaml
 
 # build all service applications
 build: api openapi

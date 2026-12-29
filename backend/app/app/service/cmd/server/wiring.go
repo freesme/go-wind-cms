@@ -90,7 +90,7 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	// ═══════════════════════ 三、服务层(internal/service) ═══════════════════════
 
 	// 认证
-	authenticationService := service.NewAuthenticationService(ctx, authenticationServiceClient, tenantServiceClient, tenantResolver, captchaClient, loginRateLimiter)
+	authenticationService := service.NewAuthenticationService(ctx, authenticationServiceClient, captchaClient, loginRateLimiter)
 
 	// 文件
 	fileTransferService := service.NewFileTransferService(ctx, minIOClient, fileServiceClient)

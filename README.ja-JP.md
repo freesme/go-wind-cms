@@ -6,9 +6,7 @@
 
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Go Version](https://img.shields.io/badge/Go-1.25+-00ADD8?logo=go&logoColor=white)](https://go.dev/)
-[![Vue](https://img.shields.io/badge/Vue-3.x-4FC08D?logo=vue.js&logoColor=white)](https://vuejs.org/)
 [![React](https://img.shields.io/badge/React-19.x-61DAFB?logo=react&logoColor=white)](https://react.dev/)
-[![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)](https://flutter.dev/)
 [![Kratos](https://img.shields.io/badge/Kratos-2.9-00ADD8?logo=go&logoColor=white)](https://go-kratos.dev/)
 [![Last Commit](https://img.shields.io/github/last-commit/tx7do/go-wind-cms?style=flat-square)](https://github.com/tx7do/go-wind-cms/commits/main)
 [![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-brightgreen?style=flat-square)](https://makeapullrequest.com)
@@ -24,7 +22,7 @@ GoWind Content Hub（風行）は、すぐに使える企業向けの Golang フ
 **主な特徴：**
 
 - **API ファースト** — 完全な RESTful / gRPC デュアルプロトコルインターフェース、OpenAPI ドキュメント自動生成
-- **マルチプラットフォーム** — Vue、React、Taro（ミニプログラム）、Flutter の 4 つのフロントエンドをサポート
+- **モバイル** — RaRMobile は別プロジェクトです。[App API](docs/mobile-auth.md) での登録とログインにはテナント設定が不要です。
 - **マルチテナント** — テナントデータの分離、ロール・管理者の自動初期化
 - **きめ細かい権限管理** — メニュー権限、API権限、データ権限の 3 レベル制御、ボタンレベルの制御に対応
 - **ネイティブ i18n** — コンテンツ、メニュー、UIテキストの統一翻訳管理
@@ -37,10 +35,6 @@ GoWind Content Hub（風行）は、すぐに使える企業向けの Golang フ
 | 管理画面 | [https://admin.cms.gowind.cloud](https://admin.cms.gowind.cloud) |
 | 管理画面 API Swagger | [https://api.admin.cms.gowind.cloud/docs/](https://api.admin.cms.gowind.cloud/docs/) |
 | フロント API Swagger | [https://api.cms.gowind.cloud/docs/](https://api.cms.gowind.cloud/docs/) |
-| Vue フロントエンド | [https://cms.gowind.cloud](https://cms.gowind.cloud) |
-| React フロントエンド | [https://react.cms.gowind.cloud](https://react.cms.gowind.cloud) |
-| Taro フロントエンド | [https://taro.cms.gowind.cloud](https://taro.cms.gowind.cloud) |
-| Flutter フロントエンド | [https://flutter.cms.gowind.cloud](https://flutter.cms.gowind.cloud) |
 
 > すべてのデモサイトの共通アカウント：`admin` / `admin`
 
@@ -71,31 +65,6 @@ GoWind Content Hub（風行）は、すぐに使える企業向けの Golang フ
 | [TypeScript](https://www.typescriptlang.org/) | 型安全開発 |
 | [Ant Design](https://ant.design/) | エンタープライズ UI コンポーネントライブラリ |
 | [ProComponents](https://procomponents.ant.design/) | エンタープライズ管理画面コンポーネント |
-
-### アプリケーションフロントエンド
-
-**まず「フロントエンド」の 2 種類を整理**：本プロジェクトにはユーザー向けインターフェースが 2 種類あります。**管理画面**は運用チーム向け——PC ブラウザで開き、記事の作成・コメント管理・サイト設定を行います。**アプリケーションフロントエンド**（下記 4 種）は読者・顧客向け——公開されたコンテンツを閲覧します。バックエンドは 1 つだけで、公開後のコンテンツは 4 つのフロントエンドすべてが同じデータを参照します。**読者の接点に合わせて 1 つ（または複数）を選べばよく、すべてをデプロイする必要はありません。**
-
-| バージョン | 技術スタック | 動作環境 | 典型的な用途 |
-|:---|:---|:---|:---|
-| Vue | [Nuxt.js](https://nuxt.com/) + [shadcn-vue](https://www.shadcn-vue.com/) | PC / スマホの**ブラウザ（Web ページ）** | 企業サイト、コンテンツポータル、ブログ、ニュースサイト。SEO に有利 |
-| React | [Next.js](https://nextjs.org/) + [shadcn/ui](https://ui.shadcn.com/) | PC / スマホの**ブラウザ（Web ページ）** | Vue 版と機能的に同等。チームの技術スタックに合わせてどちらかを選択 |
-| Taro | [Taro](https://docs.taro.zone/en/docs/) + React + [shadcn/ui](https://ui.shadcn.com/) | **WeChat ミニプログラム**、H5 モバイル Web にもビルド可 | WeChat 内での運用：QR コードや検索で即開け、インストール不要 |
-| Flutter | [Flutter](https://flutter.dev/) + [BLoC](https://bloclibrary.dev/) | **iOS / Android ネイティブアプリ**（アプリストアからインストール） | 独立アプリ：プッシュ通知・オフライン利用に対応。1 つのコードベースで両プラットフォームを生成 |
-
-#### 用語解説（フロントエンドに不慣れな方向け）
-
-- **Web ページ**：ブラウザで URL を開くだけでアクセスでき、PC・スマホ両対応、インストール不要。React 版と Vue 版がこれに該当し、どちらも **SSR**（サーバーサイドレンダリング：ページをサーバー側で組み立ててからブラウザへ送る方式。検索エンジンにクロールされやすく、**SEO** に有利）に対応しています。
-- **H5**：WeChat やモバイルブラウザ内で開くモバイル向け Web ページ。実態は Web ページで、インストール不要、タップして即閲覧できます。
-- **WeChat ミニプログラム**：WeChat 内で動く「ライトアプリ」。QR コードのスキャンや WeChat 内検索で開け、ダウンロード不要・ホーム画面も占有しません。公式アカウント導線・グループ共有・オフライン QR など、中国の WeChat エコシステムで最も一般的な接点です。
-- **ネイティブアプリ**：App Store / Android アプリストアからダウンロードし、スマホのホーム画面にインストールするアプリ。動作が最も滑らかで、プッシュ通知・カメラ・オフライン保存など端末機能を利用できます。Flutter の価値は**1 つのコードベースから iOS と Android の両アプリを生成できる**ことです。
-
-#### どれを選ぶべきか？
-
-- 読者がブラウザでアクセスする（公式サイト / ポータル / ブログ）→ **React** または **Vue** を選択。機能は同等なので、チームの得意なスタックでどうぞ。
-- ターゲットが WeChat ユーザー（公式アカウント、グループ共有、オフライン QR）→ **Taro**（WeChat ミニプログラム）。
-- アプリストアに自社アプリを出したい、プッシュ通知など端末機能が必要 → **Flutter**。
-- 組み合わせも可能：例えば公式サイトに React、ミニプログラムに Taro——両方とも同じコンテンツと設定を参照するため、二重入力は不要です。
 
 ## コア機能
 
@@ -196,12 +165,7 @@ go-wind-cms/
 │   ├── pkg/                        # 共通パッケージ (認可/暗号化/イベントバス/JWT/ミドルウェア/OSS...)
 │   └── scripts/                    # デプロイスクリプト (Docker/PM2/環境設定)
 ├── frontend/
-│   ├── admin/                      # 管理画面フロントエンド (React 19 + Ant Design 6 + ProComponents)
-│   └── app/                        # アプリケーションフロントエンド
-│       ├── react/                  # React アプリ (Next.js)
-│       ├── vue/                    # Vue アプリ (Nuxt.js)
-│       ├── taro/                   # Taro アプリ (WeChat ミニプログラム / H5)
-│       └── flutter_app/            # Flutter アプリ (クロスプラットフォームネイティブ)
+│   └── admin/                      # 管理画面フロントエンド (React 19 + Ant Design 6 + ProComponents)
 └── docs/                           # ドキュメント & スクリーンショット
 ```
 
@@ -240,11 +204,6 @@ gow run admin
 ```bash
 # 管理画面
 cd frontend/admin
-pnpm install
-pnpm dev
-
-# React アプリ
-cd frontend/app/react
 pnpm install
 pnpm dev
 ```
@@ -305,57 +264,6 @@ make test
     <tr>
         <td><img src="./docs/images/admin_analysis.png" alt="バックエンドデータ分析"/></td>
         <td><img src="./docs/images/admin_media_asset_list.png" alt="バックエンドメディア資産"/></td>
-    </tr>
-</table>
-
-## フロントエンドスクリーンショット
-
-<table>
-    <tr>
-        <td><img src="./docs/images/react_app_login.png" alt="React フロントエンドログイン"/></td>
-        <td><img src="./docs/images/react_app_register.png" alt="React フロントエンド登録"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/react_app_homepage.png" alt="React フロントエンドホーム"/></td>
-        <td><img src="./docs/images/react_app_about.png" alt="React フロントエンド概要"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/react_app_post_list.png" alt="React フロントエンド投稿リスト"/></td>
-        <td><img src="./docs/images/react_app_post_detail.png" alt="React フロントエンド投稿詳細"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/react_app_category_list.png" alt="React フロントエンドカテゴリリスト"/></td>
-        <td><img src="./docs/images/react_app_category_detail.png" alt="React フロントエンドカテゴリ詳細"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/react_app_tag_list.png" alt="React フロントエンドタグリスト"/></td>
-        <td><img src="./docs/images/react_app_tag_detail.png" alt="React フロントエンドタグ詳細"/></td>
-    </tr>
-</table>
-
-## ミニプログラムスクリーンショット（Taro · H5 プレビュー）
-
-<table>
-    <tr>
-        <td><img src="./docs/images/taro_app_homepage.png" alt="ミニプログラムホーム"/></td>
-        <td><img src="./docs/images/taro_app_post_list.png" alt="ミニプログラム投稿リスト"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/taro_app_post_detail.png" alt="ミニプログラム投稿詳細"/></td>
-        <td><img src="./docs/images/taro_app_login.png" alt="ミニプログラムログイン"/></td>
-    </tr>
-</table>
-
-## Flutter スクリーンショット（Web プレビュー）
-
-<table>
-    <tr>
-        <td><img src="./docs/images/flutter_app_homepage.png" alt="Flutter ホーム"/></td>
-        <td><img src="./docs/images/flutter_app_explore.png" alt="Flutter 発見"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/flutter_app_post_detail.png" alt="Flutter 投稿詳細"/></td>
-        <td><img src="./docs/images/flutter_app_profile.png" alt="Flutter マイページ"/></td>
     </tr>
 </table>
 

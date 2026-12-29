@@ -174,9 +174,23 @@ func NewRestMiddleware(
 	// 可构建 UserViewer；白名单请求（公开内容）md==nil，由注入的 TenantResolver 按
 	// Host 解析 tenant_id 并注入只读 AnonymousTenantViewer（按 tenant 隔离）；解析失败
 	// fail-closed 注入 noopContext（拒绝），不再回退 SystemViewer 避免跨租户泄漏。
-	ms = append(ms, entmiddleware.Server(entmiddleware.WithTenantResolver(tenantResolver)))
+	ms = append(ms, selector.Server(
+		entmiddleware.Server(entmiddleware.WithTenantResolver(tenantResolver)),
+	).Match(needsContentViewer).Build())
 
 	return ms
+}
+
+// 匿名认证无需加载站点信息。公开内容仍按 Host 限定范围，不能回退到系统身份。
+func needsContentViewer(_ context.Context, operation string) bool {
+	switch operation {
+	case OperationAuthenticationServiceRegister, appV1.OperationAuthenticationServiceLogin,
+		appV1.OperationAuthenticationServiceGenerateCaptcha, appV1.OperationAuthenticationServiceRefreshToken,
+		appV1.OperationAuthenticationServiceGetOidcAuthorizeUrl:
+		return false
+	default:
+		return true
+	}
 }
 
 // NewRestServer new an REST server.
